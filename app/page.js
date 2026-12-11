@@ -19,53 +19,206 @@ export default function Home() {
         setError(err.message);
         setLoading(false);
       });
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export default function Home() {
+  const [availableSheets, setAvailableSheets] = useState([]);
+  const [activeSheet, setActiveSheet] = useState(null);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // 1. При загрузке страницы получаем список всех листов
+  useEffect(() => {
+    fetch('/api/sheets')
+      .then(res => res.json())
+      .then(json => {
+        if (json.sheets && json.sheets.length > 0) {
+          setAvailableSheets(json.sheets);
+          setActiveSheet(json.sheets[0]); // Выбираем первый лист по умолчанию
+        } else {
+          setError('Не удалось загрузить список листов');
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
-  if (loading) return <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>Загрузка данных из Google Таблиц...</div>;
-  if (error) return <div style={{ padding: '20px', color: 'red', fontFamily: 'sans-serif' }}>Ошибка: {error}</div>;
-  if (!data || data.length === 0) return <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>Данные не найдены.</div>;
+  // 2. Когда выбран активный лист, загружаем его данные
+  useEffect(() => {
+    if (!activeSheet) return;
+    
+    setLoading(true);
+    setError(null);
+    
+    fetch(`/api/sheets/${encodeURIComponent(activeSheet)}`)
+      .then(res => res.json())
+      .then(json => {
+        if (json.error) throw new Error(json.error);
+        setData(json.data || []);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, [activeSheet]);
 
-  // Первая строка массива — это заголовки
-  const headers = data[0];
-  // Остальные строки — это данные
-  const rows = data.slice(1);
+  if (error) return <div style={{ padding: '40px', color: 'red' }}>Ошибка: {error}</div>;
 
-  return (
-    <main style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1 style={{ marginBottom: '20px' }}>Данные из Google Таблицы</h1>
-      
-      <div style={{ overflowX: 'auto', border: '1px solid #ddd', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          
-          {/* Заголовок таблицы */}
-          <thead style={{ backgroundColor: '#f4f7f6', borderBottom: '2px solid #ddd' }}>
+  // Рендеринг таблицы (аналогично тому, что мы делали ранее)
+  const renderTable = () => {
+    if (loading) return <div style={{ padding: '20px' }}>Загрузка данных...</div>;
+    if (data.length === 0) return <div style={{ padding: '20px' }}>На этом листе нет данных.</div>;
+
+    const headers = data[0];
+    const rows = data.slice(1);
+
+    return (
+      <div style={{ overflowX: 'auto', border: '1px solid #e5e7eb', borderRadius: '8px' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', backgroundColor: 'white' }}>
+          <thead style={{ backgroundColor: '#f3f4f6', borderBottom: '2px solid #e5e7eb' }}>
             <tr>
               {headers.map((header, index) => (
-                <th key={index} style={{ padding: '12px 15px', fontWeight: 'bold', color: '#333', whiteSpace: 'nowrap' }}>
+                <th key={index} style={{ padding: '12px 16px', fontWeight: '600', color: '#374151', whiteSpace: 'nowrap' }}>
                   {header || '-'}
                 </th>
               ))}
             </tr>
           </thead>
-          
-          {/* Тело таблицы */}
           <tbody>
             {rows.map((row, rowIndex) => (
-              <tr key={rowIndex} style={{ borderBottom: '1px solid #eee', backgroundColor: rowIndex % 2 === 0 ? '#fff' : '#fafafa' }}>
+              <tr key={rowIndex} style={{ borderBottom: '1px solid #e5e7eb', backgroundColor: rowIndex % 2 === 0 ? '#fff' : '#f9fafb' }}>
                 {headers.map((_, colIndex) => (
-                  <td key={colIndex} style={{ padding: '10px 15px', color: '#555' }}>
+                  <td key={colIndex} style={{ padding: '10px 16px', color: '#4b5563' }}>
                     {row[colIndex] || ''}
                   </td>
                 ))}
               </tr>
             ))}
           </tbody>
-          
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export default function Home() {
+  const [availableSheets, setAvailableSheets] = useState([]);
+  const [activeSheet, setActiveSheet] = useState(null);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // 1. При загрузке страницы получаем список всех листов
+  useEffect(() => {
+    fetch('/api/sheets')
+      .then(res => res.json())
+      .then(json => {
+        if (json.sheets && json.sheets.length > 0) {
+          setAvailableSheets(json.sheets);
+          setActiveSheet(json.sheets[0]); // Выбираем первый лист по умолчанию
+        } else {
+          setError('Не удалось загрузить список листов');
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  // 2. Когда выбран активный лист, загружаем его данные
+  useEffect(() => {
+    if (!activeSheet) return;
+    
+    setLoading(true);
+    setError(null);
+    
+    fetch(`/api/sheets/${encodeURIComponent(activeSheet)}`)
+      .then(res => res.json())
+      .then(json => {
+        if (json.error) throw new Error(json.error);
+        setData(json.data || []);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, [activeSheet]);
+
+  if (error) return <div style={{ padding: '40px', color: 'red' }}>Ошибка: {error}</div>;
+
+  // Рендеринг таблицы (аналогично тому, что мы делали ранее)
+  const renderTable = () => {
+    if (loading) return <div style={{ padding: '20px' }}>Загрузка данных...</div>;
+    if (data.length === 0) return <div style={{ padding: '20px' }}>На этом листе нет данных.</div>;
+
+    const headers = data[0];
+    const rows = data.slice(1);
+
+    return (
+      <div style={{ overflowX: 'auto', border: '1px solid #e5e7eb', borderRadius: '8px' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', backgroundColor: 'white' }}>
+          <thead style={{ backgroundColor: '#f3f4f6', borderBottom: '2px solid #e5e7eb' }}>
+            <tr>
+              {headers.map((header, index) => (
+                <th key={index} style={{ padding: '12px 16px', fontWeight: '600', color: '#374151', whiteSpace: 'nowrap' }}>
+                  {header || '-'}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, rowIndex) => (
+              <tr key={rowIndex} style={{ borderBottom: '1px solid #e5e7eb', backgroundColor: rowIndex % 2 === 0 ? '#fff' : '#f9fafb' }}>
+                {headers.map((_, colIndex) => (
+                  <td key={colIndex} style={{ padding: '10px 16px', color: '#4b5563' }}>
+                    {row[colIndex] || ''}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
+    );
+  };
+
+  return (
+    <main style={{ padding: '20px', fontFamily: 'sans-serif', backgroundColor: '#f9fafb', minHeight: '100vh' }}>
       
-      <div style={{ marginTop: '20px', color: '#888', fontSize: '14px' }}>
-        Всего строк: {rows.length}
+      {/* Панель навигации по листам */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
+        {availableSheets.map(sheetName => (
+          <button
+            key={sheetName}
+            onClick={() => setActiveSheet(sheetName)}
+            style={{
+              padding: '8px 16px',
+              border: '1px solid #1a73e8',
+              borderRadius: '4px',
+              backgroundColor: activeSheet === sheetName ? '#1a73e8' : '#e8f0fe',
+              color: activeSheet === sheetName ? 'white' : '#1a73e8',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              transition: 'all 0.2s'
+            }}
+          >
+            {sheetName}
+          </button>
+        ))}
+      </div>
+
+      {/* Отображение таблицы */}
+      <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+        <h2 style={{ marginTop: 0, marginBottom: '15px', color: '#111827' }}>{activeSheet || 'Выберите лист'}</h2>
+        {renderTable()}
       </div>
     </main>
   );
