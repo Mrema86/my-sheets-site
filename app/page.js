@@ -88,7 +88,7 @@ export default function Home() {
     setEditValue(currentValue || '');
   };
 
-  // 4. Отрисовка таблицы с применением стилей
+  // 4. Отрисовка таблицы
   const renderTable = () => {
     if (loading) return <div style={{ padding: '20px' }}>Загрузка данных...</div>;
     if (data.length === 0) return <div style={{ padding: '20px' }}>На этом листе нет данных.</div>;
@@ -97,7 +97,8 @@ export default function Home() {
     const rows = data.slice(1);
 
     return (
-      <div style={{ overflowX: 'auto', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', maxHeight: '75vh', overflowY: 'auto' }}>
+      // Убрали жесткое ограничение maxHeight, чтобы таблица занимала доступное место
+      <div style={{ overflow: 'auto', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', height: 'calc(100vh - 200px)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px', fontFamily: 'Arial, sans-serif' }}>
           <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
             <tr>
@@ -121,7 +122,7 @@ export default function Home() {
               const dataRowIndex = rowIndex + 1;
               
               return (
-                <tr key={rowIndex}>
+                <tr key={rowIndex} style={{ transition: 'background-color 0.2s' }} className="table-row">
                   {row.map((cell, colIndex) => {
                     const isEditing = editingCell?.row === dataRowIndex && editingCell?.col === colIndex;
                     const cellValue = cell.value || '';
@@ -173,8 +174,8 @@ export default function Home() {
   };
 
   return (
-    <main style={{ padding: '20px', fontFamily: 'sans-serif', backgroundColor: '#f9fafb', minHeight: '100vh', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+    <main style={{ padding: '20px', fontFamily: 'sans-serif', backgroundColor: '#f9fafb', height: '100vh', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
         {availableSheets.map(sheetName => (
           <button
             key={sheetName}
@@ -197,10 +198,19 @@ export default function Home() {
         ))}
       </div>
 
-      <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+      <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <h2 style={{ marginTop: 0, marginBottom: '15px', color: '#111827', fontSize: '20px' }}>{activeSheet || 'Выберите лист'}</h2>
-        {renderTable()}
+        <div style={{ flex: 1, overflow: 'hidden' }}>
+           {renderTable()}
+        </div>
       </div>
+      
+      {/* Добавляем CSS для подсветки строки при наведении */}
+      <style dangerouslySetInnerHTML={{__html: `
+        .table-row:hover td {
+          background-color: #f0f7ff !important;
+        }
+      `}} />
     </main>
   );
 }
