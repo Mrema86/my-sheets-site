@@ -1,8 +1,10 @@
 import { google } from 'googleapis';
 
-export async function GET(request, { params }) {
+export async function GET(request) {
   try {
-    const sheetName = params.sheetName; // Получаем имя листа из URL
+    // Получаем имя листа из URL (например, /api/sheets/План -> "План")
+    const url = new URL(request.url);
+    const sheetName = decodeURIComponent(url.pathname.split('/').pop());
     
     const auth = new google.auth.GoogleAuth({
       credentials: {
@@ -29,6 +31,7 @@ export async function GET(request, { params }) {
     return Response.json({ data: cleanValues });
 
   } catch (error) {
+    console.error('Ошибка API:', error);
     return Response.json({ error: error.message }, { status: 500 });
   }
 }
